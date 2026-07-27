@@ -1,0 +1,612 @@
+
+                        <!DOCTYPE html>
+                        <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <style>
+                body {
+                  background-color: white; /* Ensure the iframe has a white background */
+                }
+
+                
+              </style>
+                        </head>
+                        <body>
+                            <!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ARSYA AWFAZAHRAN — Creative Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#0B0F1A;
+    --bg-panel:#141a2e;
+    --bg-panel-2:#1b2340;
+    --copper:#C97C4B;
+    --copper-dim:#7a5138;
+    --teal:#29F1C4;
+    --gold:#FFD27A;
+    --ink:#E8ECF4;
+    --ink-dim:#8891A8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;overflow:hidden;background:var(--bg-deep);font-family:'Inter',sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent;}
+  #canvas-container{position:fixed;inset:0;}
+  canvas{display:block;touch-action:none;}
+
+  /* ---------- loading ---------- */
+  #loading{
+    position:fixed;inset:0;background:var(--bg-deep);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    z-index:200;transition:opacity .7s ease;gap:20px;
+  }
+  #loading.hide{opacity:0;pointer-events:none;}
+  .load-title{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.35em;color:var(--teal);text-transform:uppercase;}
+  .load-sub{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.2em;color:var(--ink-dim);}
+  .load-bar{width:220px;height:2px;background:rgba(255,255,255,.08);position:relative;overflow:hidden;border-radius:2px;}
+  .load-bar i{content:'';position:absolute;top:0;bottom:0;left:0;width:40%;background:var(--copper);animation:load 1.3s ease-in-out infinite;border-radius:2px;}
+  @keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
+
+  /* ---------- hud ---------- */
+  #hud{position:fixed;inset:0;pointer-events:none;z-index:10;font-family:'Inter',sans-serif;}
+  .top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:26px 30px;}
+  .brand{font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.06em;color:var(--ink);}
+  .brand span{color:var(--teal);}
+  .brand small{display:block;font-size:9px;color:var(--ink-dim);letter-spacing:.25em;margin-top:5px;text-transform:uppercase;}
+
+  #compass{text-align:right;font-family:'Space Mono',monospace;font-size:9px;color:var(--ink-dim);letter-spacing:.2em;line-height:1.8;}
+  #compass b{color:var(--gold);}
+
+  #hint{position:absolute;bottom:26px;left:30px;font-family:'Space Mono',monospace;font-size:10px;color:var(--ink-dim);letter-spacing:.05em;line-height:1.9;text-transform:uppercase;}
+  #hint b{color:var(--gold);padding:1px 6px;border:1px solid rgba(255,210,122,.35);border-radius:3px;margin-right:3px;}
+
+  #proximity{
+    position:absolute;bottom:26px;right:30px;font-family:'Space Mono',monospace;font-size:10px;
+    color:var(--teal);letter-spacing:.2em;text-transform:uppercase;opacity:0;transition:opacity .3s ease;
+    text-align:right;
+  }
+  #proximity.show{opacity:1;}
+  #proximity b{color:var(--ink);}
+
+  /* ---------- zone panels ---------- */
+  .panel{
+    position:fixed;top:0;right:0;height:100%;width:400px;max-width:88vw;
+    background:linear-gradient(180deg,var(--bg-panel),var(--bg-panel-2));
+    border-left:1px solid rgba(201,124,75,.35);
+    box-shadow:-30px 0 60px rgba(0,0,0,.45);
+    transform:translateX(100%);transition:transform .55s cubic-bezier(.16,.9,.3,1);
+    z-index:30;pointer-events:none;overflow-y:auto;padding:40px 34px;
+  }
+  .panel.show{transform:translateX(0);pointer-events:auto;}
+  .panel::-webkit-scrollbar{width:4px;}
+  .panel::-webkit-scrollbar-thumb{background:var(--copper-dim);}
+
+  .panel .close{
+    position:absolute;top:26px;right:28px;width:30px;height:30px;border:1px solid rgba(255,255,255,.15);
+    border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;
+    color:var(--ink-dim);font-family:monospace;font-size:14px;transition:all .2s ease;
+  }
+  .panel .close:hover{border-color:var(--teal);color:var(--teal);}
+
+  .eyebrow{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.3em;color:var(--copper);text-transform:uppercase;margin-bottom:14px;}
+  .panel h2{font-family:'Space Mono',monospace;font-size:26px;letter-spacing:-.01em;margin-bottom:18px;color:var(--ink);}
+  .panel p{font-size:14px;line-height:1.75;color:var(--ink-dim);margin-bottom:16px;}
+  .panel p b{color:var(--ink);font-weight:600;}
+
+  .tagcloud{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  .tag{font-family:'Space Mono',monospace;font-size:11px;padding:6px 12px;border:1px solid rgba(41,241,196,.3);border-radius:20px;color:var(--teal);letter-spacing:.03em;}
+
+  .proj{border-top:1px solid rgba(255,255,255,.08);padding:18px 0;}
+  .proj:first-of-type{border-top:none;}
+  .proj-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+  .proj-head h3{font-size:15px;font-weight:600;color:var(--ink);}
+  .proj-head span{font-family:'Space Mono',monospace;font-size:9px;color:var(--gold);letter-spacing:.1em;}
+  .proj p{font-size:13px;margin-bottom:0;}
+
+  .contact-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:8px;margin-bottom:10px;}
+  .contact-row span{font-size:13px;color:var(--ink);}
+  .contact-row a, .contact-row button{font-family:'Space Mono',monospace;font-size:10px;color:var(--teal);background:none;border:none;letter-spacing:.1em;cursor:pointer;text-decoration:none;text-transform:uppercase;}
+  .contact-row button:active{color:var(--gold);}
+
+  /* ---------- touch controls ---------- */
+  #touch-controls{position:fixed;bottom:0;left:0;right:0;z-index:40;display:none;padding:0 20px 24px;pointer-events:none;}
+  #touch-controls.active{display:flex;justify-content:space-between;align-items:flex-end;}
+  .tbtn{
+    width:64px;height:64px;border-radius:50%;background:rgba(20,26,46,.75);
+    border:1px solid rgba(201,124,75,.4);color:var(--ink);font-family:'Space Mono',monospace;font-size:20px;
+    display:flex;align-items:center;justify-content:center;pointer-events:auto;user-select:none;backdrop-filter:blur(4px);
+  }
+  .tbtn:active{background:rgba(41,241,196,.2);border-color:var(--teal);}
+  .dpad{display:flex;gap:14px;}
+  .fwd-back{display:flex;flex-direction:column;gap:14px;}
+
+  @media (max-width:640px){
+    .panel{width:100%;max-width:100%;top:auto;bottom:0;height:70vh;border-left:none;border-top:1px solid rgba(201,124,75,.35);transform:translateY(100%);border-radius:20px 20px 0 0;}
+    .panel.show{transform:translateY(0);}
+    #hint{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="load-title">Arsya Awfazahran</div>
+  <div class="load-bar"><i></i></div>
+  <div class="load-sub">memuat dunia sirkuit...</div>
+</div>
+
+<div id="canvas-container"></div>
+
+<div id="hud">
+  <div class="top">
+    <div class="brand">ARSYA<span>.</span>AWFAZAHRAN<small>Creative Developer</small></div>
+    <div id="compass">POSISI <b id="pos-x">0</b>, <b id="pos-y">0</b><br>KECEPATAN <b id="pos-speed">0</b> KM/J</div>
+  </div>
+  <div id="hint"><b>W A S D</b> / <b>&#8592;&#8593;&#8595;&#8594;</b> kendarai mobil menuju tiap zona untuk membuka bagian portofolio</div>
+  <div id="proximity"><b id="prox-name"></b> — dekati untuk membuka</div>
+</div>
+
+<div id="touch-controls">
+  <div class="fwd-back">
+    <div class="tbtn" id="btn-fwd">&#9650;</div>
+    <div class="tbtn" id="btn-back">&#9660;</div>
+  </div>
+  <div class="dpad">
+    <div class="tbtn" id="btn-left">&#9664;</div>
+    <div class="tbtn" id="btn-right">&#9654;</div>
+  </div>
+</div>
+
+<!-- ABOUT PANEL -->
+<div class="panel" id="panel-about">
+  <div class="close" data-close>&#10005;</div>
+  <div class="eyebrow">01 / Tentang</div>
+  <h2>Halo, saya Arsya.</h2>
+  <p>Saya seorang <b>creative developer</b> yang senang membangun pengalaman web yang terasa seperti bermain, bukan sekadar dibaca. Titik temu antara kode dan desain adalah tempat saya paling betah — dari shader WebGL sampai micro-interaction kecil yang bikin orang senyum.</p>
+  <p>Berbasis di Indonesia, bekerja dengan studio dan brand yang ingin situs mereka diingat, bukan sekadar dilihat.</p>
+  <p style="font-size:12px;color:var(--ink-dim);opacity:.7;">*konten placeholder — ganti dengan bio kamu sendiri.</p>
+</div>
+
+<!-- PROJECTS PANEL -->
+<div class="panel" id="panel-projects">
+  <div class="close" data-close>&#10005;</div>
+  <div class="eyebrow">02 / Proyek</div>
+  <h2>Karya Terpilih</h2>
+  <div class="proj">
+    <div class="proj-head"><h3>Lumen</h3><span>WEBGL</span></div>
+    <p>Playground generative art berbasis shader, partikel bereaksi terhadap gerakan kursor secara real-time.</p>
+  </div>
+  <div class="proj">
+    <div class="proj-head"><h3>Nautica</h3><span>THREE.JS</span></div>
+    <p>Studi simulasi ombak laut prosedural dengan pencahayaan volumetrik dan refleksi dinamis.</p>
+  </div>
+  <div class="proj">
+    <div class="proj-head"><h3>Pixel Atlas</h3><span>REACT</span></div>
+    <p>Peta data interaktif untuk menjelajah statistik kota-kota di Indonesia lewat visualisasi grid piksel.</p>
+  </div>
+  <p style="font-size:12px;color:var(--ink-dim);opacity:.7;margin-top:6px;">*konten placeholder — ganti dengan proyek asli kamu.</p>
+</div>
+
+<!-- SKILLS PANEL -->
+<div class="panel" id="panel-skills">
+  <div class="close" data-close>&#10005;</div>
+  <div class="eyebrow">03 / Keahlian</div>
+  <h2>Perkakas Kerja</h2>
+  <p>Kombinasi teknis dan rasa desain yang saya pakai sehari-hari:</p>
+  <div class="tagcloud">
+    <div class="tag">JavaScript</div><div class="tag">Three.js</div><div class="tag">WebGL</div>
+    <div class="tag">React</div><div class="tag">GSAP</div><div class="tag">Node.js</div>
+    <div class="tag">Figma</div><div class="tag">Blender</div><div class="tag">Shader Art</div>
+  </div>
+</div>
+
+<!-- CONTACT PANEL -->
+<div class="panel" id="panel-contact">
+  <div class="close" data-close>&#10005;</div>
+  <div class="eyebrow">04 / Kontak</div>
+  <h2>Mari Berkarya Bersama</h2>
+  <p>Punya proyek yang butuh sentuhan interaktif? Kabari saya.</p>
+  <div class="contact-row"><span>awfazahrana@gmail.com</span><button id="copy-email">Salin</button></div>
+  <div class="contact-row"><span>Github</span><a href="#" target="_blank">Buka &#8599;</a></div>
+  <div class="contact-row"><span>LinkedIn</span><a href="#" target="_blank">Buka &#8599;</a></div>
+  <div class="contact-row"><span>Instagram</span><a href="#" target="_blank">Buka &#8599;</a></div>
+  <p style="font-size:12px;color:var(--ink-dim);opacity:.7;margin-top:14px;">*konten placeholder — ganti dengan kontak asli kamu.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  // ---------------------------------------------------------------
+  // SETUP
+  // ---------------------------------------------------------------
+  const container = document.getElementById('canvas-container');
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0B0F1A);
+  scene.fog = new THREE.FogExp2(0x0B0F1A, 0.014);
+
+  const camera = new THREE.PerspectiveCamera(55, window.innerWidth/window.innerHeight, 0.1, 500);
+  camera.position.set(0, 6, 12);
+
+  const renderer = new THREE.WebGLRenderer({ antialias:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  container.appendChild(renderer.domElement);
+
+  window.addEventListener('resize', ()=>{
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // ---------------------------------------------------------------
+  // LIGHTS
+  // ---------------------------------------------------------------
+  const hemi = new THREE.HemisphereLight(0x2b3a67, 0x1b0f08, 0.9);
+  scene.add(hemi);
+
+  const sun = new THREE.DirectionalLight(0xffd27a, 0.9);
+  sun.position.set(-30, 40, -20);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024,1024);
+  sun.shadow.camera.left = -60; sun.shadow.camera.right = 60;
+  sun.shadow.camera.top = 60; sun.shadow.camera.bottom = -60;
+  scene.add(sun);
+
+  const rim = new THREE.PointLight(0x29f1c4, 0.6, 60);
+  rim.position.set(0,8,0);
+  scene.add(rim);
+
+  // ---------------------------------------------------------------
+  // GROUND — circuit board terrain
+  // ---------------------------------------------------------------
+  const groundGeo = new THREE.PlaneGeometry(220,220,1,1);
+  const groundMat = new THREE.MeshStandardMaterial({ color:0x141a2e, roughness:0.9, metalness:0.15 });
+  const ground = new THREE.Mesh(groundGeo, groundMat);
+  ground.rotation.x = -Math.PI/2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  const grid1 = new THREE.GridHelper(220, 44, 0xC97C4B, 0x2a3252);
+  grid1.position.y = 0.01;
+  grid1.material.opacity = 0.35; grid1.material.transparent = true;
+  scene.add(grid1);
+
+  // scattered "chip" components for board texture
+  const compGeo = new THREE.BoxGeometry(1,1,1);
+  const compColors = [0xC97C4B, 0x29F1C4, 0xFFD27A];
+  for(let i=0;i<90;i++){
+    const s = 0.6 + Math.random()*1.6;
+    const mat = new THREE.MeshStandardMaterial({
+      color: compColors[i%3], emissive: compColors[i%3], emissiveIntensity:0.25,
+      roughness:0.6, metalness:0.3
+    });
+    const m = new THREE.Mesh(compGeo, mat);
+    m.scale.set(s, 0.15+Math.random()*0.3, s);
+    const angle = Math.random()*Math.PI*2;
+    const radius = 20 + Math.random()*85;
+    m.position.set(Math.cos(angle)*radius, m.scale.y/2, Math.sin(angle)*radius);
+    m.rotation.y = Math.random()*Math.PI;
+    m.receiveShadow = true; m.castShadow = true;
+    scene.add(m);
+  }
+
+  // ---------------------------------------------------------------
+  // ZONES
+  // ---------------------------------------------------------------
+  function makeLabel(text){
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = 'rgba(0,0,0,0)';
+    ctx.fillRect(0,0,512,128);
+    ctx.font = '700 56px "Space Mono", monospace';
+    ctx.fillStyle = '#29F1C4';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = '#29F1C4';
+    ctx.shadowBlur = 18;
+    ctx.fillText(text, 256, 64);
+    const tex = new THREE.CanvasTexture(c);
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent:true });
+    const sprite = new THREE.Sprite(mat);
+    sprite.scale.set(9, 2.25, 1);
+    return sprite;
+  }
+
+  const zoneDefs = [
+    { key:'about',    label:'TENTANG',  pos:new THREE.Vector3(0,0,-42) },
+    { key:'projects', label:'PROYEK',   pos:new THREE.Vector3(42,0,0) },
+    { key:'skills',   label:'KEAHLIAN', pos:new THREE.Vector3(0,0,42) },
+    { key:'contact',  label:'KONTAK',   pos:new THREE.Vector3(-42,0,0) },
+  ];
+
+  const zones = zoneDefs.map(def=>{
+    const platGeo = new THREE.CylinderGeometry(7,7.4,0.6,32);
+    const platMat = new THREE.MeshStandardMaterial({ color:0x1b2340, roughness:0.7, metalness:0.3 });
+    const plat = new THREE.Mesh(platGeo, platMat);
+    plat.position.copy(def.pos); plat.position.y = 0.3;
+    plat.receiveShadow = true; plat.castShadow = true;
+    scene.add(plat);
+
+    const rimGeo = new THREE.TorusGeometry(7.2, 0.08, 8, 48);
+    const rimMat = new THREE.MeshStandardMaterial({ color:0xC97C4B, emissive:0xC97C4B, emissiveIntensity:0.6 });
+    const rimMesh = new THREE.Mesh(rimGeo, rimMat);
+    rimMesh.rotation.x = Math.PI/2;
+    rimMesh.position.copy(def.pos); rimMesh.position.y = 0.62;
+    scene.add(rimMesh);
+
+    const label = makeLabel(def.label);
+    label.position.copy(def.pos); label.position.y = 5;
+    scene.add(label);
+
+    // road trace from center to zone
+    const dist = def.pos.length();
+    const roadGeo = new THREE.BoxGeometry(dist, 0.05, 1.6);
+    const roadMat = new THREE.MeshStandardMaterial({ color:0xC97C4B, emissive:0xC97C4B, emissiveIntensity:0.35, roughness:0.5 });
+    const road = new THREE.Mesh(roadGeo, roadMat);
+    road.position.set(def.pos.x/2, 0.03, def.pos.z/2);
+    road.rotation.y = Math.atan2(def.pos.z, def.pos.x) * -1 + Math.PI/2;
+    road.receiveShadow = true;
+    scene.add(road);
+
+    return { ...def, mesh:plat, rimMesh, label, active:false, panel: document.getElementById('panel-'+def.key), radius:8 };
+  });
+
+  // ---------------------------------------------------------------
+  // CAR
+  // ---------------------------------------------------------------
+  const car = new THREE.Group();
+
+  const bodyMat = new THREE.MeshStandardMaterial({ color:0xE8ECF4, roughness:0.35, metalness:0.5 });
+  const accentMat = new THREE.MeshStandardMaterial({ color:0x29F1C4, emissive:0x29F1C4, emissiveIntensity:0.7, roughness:0.4 });
+  const glassMat = new THREE.MeshStandardMaterial({ color:0x0B0F1A, roughness:0.1, metalness:0.8 });
+  const wheelMat = new THREE.MeshStandardMaterial({ color:0x12172B, roughness:0.9 });
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.55, 3.6), bodyMat);
+  body.position.y = 0.65; body.castShadow = true; body.receiveShadow = true;
+  car.add(body);
+
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.5, 1.8), glassMat);
+  cabin.position.set(0, 1.05, -0.2); cabin.castShadow = true;
+  car.add(cabin);
+
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.58, 3.62), accentMat);
+  stripe.position.set(0, 0.65, 0);
+  car.add(stripe);
+
+  const tailLight = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.2, 0.1), accentMat);
+  tailLight.position.set(0, 0.7, 1.82);
+  car.add(tailLight);
+
+  const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.35, 20);
+  const wheelPositions = [
+    [-1.02, 0.42, -1.15], [1.02, 0.42, -1.15],
+    [-1.02, 0.42, 1.15],  [1.02, 0.42, 1.15]
+  ];
+  const wheels = wheelPositions.map((p, i)=>{
+    const wheelPivot = new THREE.Group();
+    wheelPivot.position.set(p[0], p[1], p[2]);
+    const w = new THREE.Mesh(wheelGeo, wheelMat);
+    w.rotation.z = Math.PI/2;
+    w.castShadow = true;
+    wheelPivot.add(w);
+    car.add(wheelPivot);
+    return { pivot: wheelPivot, mesh:w, front: i<2 };
+  });
+
+  car.position.set(0,0,10);
+  scene.add(car);
+
+  // glowing trail
+  const MAX_TRAIL = 60;
+  const trailPositions = new Float32Array(MAX_TRAIL*3);
+  for(let i=0;i<MAX_TRAIL;i++){
+    trailPositions[i*3]=car.position.x; trailPositions[i*3+1]=0.05; trailPositions[i*3+2]=car.position.z;
+  }
+  const trailGeo = new THREE.BufferGeometry();
+  trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPositions,3));
+  const trailMat = new THREE.LineBasicMaterial({ color:0x29F1C4, transparent:true, opacity:0.45 });
+  const trailLine = new THREE.Line(trailGeo, trailMat);
+  scene.add(trailLine);
+  let trailTimer = 0;
+
+  // ---------------------------------------------------------------
+  // CONTROLS
+  // ---------------------------------------------------------------
+  const keys = {};
+  window.addEventListener('keydown', e=>{ keys[e.key.toLowerCase()] = true; });
+  window.addEventListener('keyup', e=>{ keys[e.key.toLowerCase()] = false; });
+
+  const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+  if(isTouch){
+    document.getElementById('touch-controls').classList.add('active');
+    const bind = (id, key) => {
+      const el = document.getElementById(id);
+      el.addEventListener('touchstart', e=>{ e.preventDefault(); keys[key]=true; }, {passive:false});
+      el.addEventListener('touchend', e=>{ e.preventDefault(); keys[key]=false; }, {passive:false});
+    };
+    bind('btn-fwd','w'); bind('btn-back','s'); bind('btn-left','a'); bind('btn-right','d');
+  }
+
+  let velocity = 0;
+  let steerAngle = 0;
+  const MAX_SPEED = 50;
+  const ACCEL = 18;
+  const BRAKE = 30;
+  const FRICTION = 10;
+  const MAX_STEER = 0.6;
+  const TURN_RATE = 2.2;
+
+  // ---------------------------------------------------------------
+  // ZONE PANEL LOGIC
+  // ---------------------------------------------------------------
+  let activeZone = null;
+  const proximityEl = document.getElementById('proximity');
+  const proxNameEl = document.getElementById('prox-name');
+
+  function openZone(zone){
+    if(activeZone === zone) return;
+    if(activeZone) activeZone.panel.classList.remove('show');
+    activeZone = zone;
+    zone.panel.classList.add('show');
+  }
+  function closeZone(){
+    if(activeZone){ activeZone.panel.classList.remove('show'); activeZone = null; }
+  }
+  document.querySelectorAll('[data-close]').forEach(btn=>{
+    btn.addEventListener('click', closeZone);
+  });
+  document.getElementById('copy-email').addEventListener('click', function(){
+    navigator.clipboard.writeText('awfazahrana@gmail.com').then(()=>{
+      this.textContent = 'Tersalin!';
+      setTimeout(()=>{ this.textContent = 'Salin'; }, 1500);
+    });
+  });
+
+  // ---------------------------------------------------------------
+  // ANIMATE
+  // ---------------------------------------------------------------
+  const clock = new THREE.Clock();
+  const camOffset = new THREE.Vector3(0, 4.2, 8.5);
+  const camCurrentPos = camera.position.clone();
+  const camLookTarget = new THREE.Vector3();
+  const posXEl = document.getElementById('pos-x');
+  const posYEl = document.getElementById('pos-y');
+  const posSpeedEl = document.getElementById('pos-speed');
+
+  function animate(){
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+
+    // --- input ---
+    const forward = keys['w'] || keys['arrowup'];
+    const backward = keys['s'] || keys['arrowdown'];
+    const left = keys['a'] || keys['arrowleft'];
+    const right = keys['d'] || keys['arrowright'];
+
+    if(forward) velocity = Math.min(velocity + ACCEL*dt, MAX_SPEED);
+    else if(backward) velocity = Math.max(velocity - BRAKE*dt, -MAX_SPEED*0.5);
+    else {
+      if(velocity > 0) velocity = Math.max(velocity - FRICTION*dt, 0);
+      else if(velocity < 0) velocity = Math.min(velocity + FRICTION*dt, 0);
+    }
+
+    let steerInput = 0;
+    if(left) steerInput += 1;
+    if(right) steerInput -= 1;
+    steerAngle += (steerInput*MAX_STEER - steerAngle) * Math.min(dt*8, 1);
+
+    // --- move car ---
+    const speedFactor = velocity / MAX_SPEED;
+    car.rotation.y += steerAngle * speedFactor * TURN_RATE * dt;
+    
+    // ✅ PERBAIKAN: Tambahkan tanda minus agar hidung mobil (-Z) jadi arah "maju"
+    const dir = new THREE.Vector3(-Math.sin(car.rotation.y), 0, -Math.cos(car.rotation.y));
+    car.position.addScaledVector(dir, velocity*dt);
+
+    // clamp to terrain
+    const maxRadius = 100;
+    if(car.position.length() > maxRadius) car.position.setLength(maxRadius);
+
+    // wheel roll + steer
+    wheels.forEach(w=>{
+      w.mesh.rotation.x += velocity*dt/0.42;
+      if(w.front) w.pivot.rotation.y = steerAngle*0.9;
+    });
+
+    // slight body lean
+    body.rotation.z = -steerAngle*0.15;
+
+    // --- trail ---
+    trailTimer += dt;
+    if(trailTimer > 0.03){
+      trailTimer = 0;
+      const arr = trailGeo.attributes.position.array;
+      for(let i=0;i<MAX_TRAIL-1;i++){
+        arr[i*3]=arr[(i+1)*3]; arr[i*3+1]=arr[(i+1)*3+1]; arr[i*3+2]=arr[(i+1)*3+2];
+      }
+      // ✅ PERBAIKAN: Trail sekarang keluar dari BELAKANG mobil (sesuai arah maju yang baru)
+      arr[(MAX_TRAIL-1)*3] = car.position.x + dir.x*2;
+      arr[(MAX_TRAIL-1)*3+1] = 0.05;
+      arr[(MAX_TRAIL-1)*3+2] = car.position.z + dir.z*2;
+      trailGeo.attributes.position.needsUpdate = true;
+    }
+
+    // --- camera follow ---
+    const rotatedOffset = camOffset.clone();
+    rotatedOffset.applyAxisAngle(new THREE.Vector3(0,1,0), car.rotation.y);
+    const desiredCamPos = car.position.clone().add(rotatedOffset);
+    camCurrentPos.lerp(desiredCamPos, 1 - Math.pow(0.001, dt));
+    camera.position.copy(camCurrentPos);
+    camLookTarget.lerp(car.position.clone().add(new THREE.Vector3(0,1,0)), 1 - Math.pow(0.0001, dt));
+    camera.lookAt(camLookTarget);
+
+    // --- zone proximity ---
+    let nearest = null, nearestDist = Infinity;
+    zones.forEach(z=>{
+      const d = car.position.distanceTo(z.pos);
+      if(d < nearestDist){ nearestDist = d; nearest = z; }
+      z.label.position.y = 5 + Math.sin(performance.now()*0.001 + z.pos.x)*0.3;
+      z.rimMesh.rotation.z += dt*0.15;
+    });
+
+    if(nearest && nearestDist < nearest.radius){
+      openZone(nearest);
+      proximityEl.classList.remove('show');
+    } else {
+      if(activeZone && car.position.distanceTo(activeZone.pos) > activeZone.radius + 2){
+        closeZone();
+      }
+      if(nearest && nearestDist < nearest.radius + 14){
+        proxNameEl.textContent = nearest.label;
+        proximityEl.classList.add('show');
+      } else {
+        proximityEl.classList.remove('show');
+      }
+    }
+
+    // --- HUD text ---
+    posXEl.textContent = car.position.x.toFixed(0);
+    posYEl.textContent = car.position.z.toFixed(0);
+    posSpeedEl.textContent = Math.abs(velocity*3.2).toFixed(0);
+
+    renderer.render(scene, camera);
+  }
+
+  animate();
+
+  // ---------------------------------------------------------------
+  // LOADING SCREEN OUT
+  // ---------------------------------------------------------------
+  window.addEventListener('load', ()=>{
+    setTimeout(()=>{
+      document.getElementById('loading').classList.add('hide');
+    }, 900);
+  });
+  // fallback in case 'load' already fired
+  setTimeout(()=>{ document.getElementById('loading').classList.add('hide'); }, 2500);
+
+})();
+</script>
+</body>
+</html>
+
+
+              <script>
+                                 const dir = new THREE.Vector3(-Math.sin(car.rotation.y), 0, -Math.cos(car.rotation.y));
+   
+   arr[(MAX_TRAIL-1)*3] = car.position.x + dir.x*2;
+   arr[(MAX_TRAIL-1)*3+2] = car.position.z + dir.z*2;
+   
+
+              </script>
+                        </body>
+                        </html>
+                    
